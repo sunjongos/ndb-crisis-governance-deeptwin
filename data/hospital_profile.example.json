@@ -1,0 +1,30 @@
+{
+  "hospital_name": "Reference 100-Bed Acute Secondary Hospital",
+  "licensed_beds": 108,
+  "operating_beds": 100,
+  "avg_monthly_rev_eok": 30.0,
+  "daily_rev_eok": 1.0,
+  "monthly_fixed_cost_eok": 20.0,
+  "daily_fixed_cost_eok": 0.66,
+  "variable_cost_rate": 0.20,
+  "non_operating_net_eok": 0.0,
+  "bep_monthly_rev_eok": 25.0,
+  "actual_cash_reserve_eok": 85.0,
+  "bucket1_safety_cash_eok": 50.0,
+  "bucket2_tax_buffer_eok": 10.0,
+  "bucket3_strategic_cash_eok": 25.0,
+  "dec_seasonal_surge_pct": 20.0,
+  "occupancy_triggers": {
+    "m_t1_beds": 74,
+    "m_t2_beds": 67,
+    "m_t3_beds": 59,
+    "m_t4_beds": 49,
+    "weekend_discharge_warn": 25
+  },
+  "seasonal_benchmarks": [
+    {"year": 2023, "oct_rev_eok": 22.0, "nov_rev_eok": 23.5, "dec_rev_eok": 26.5, "nov_salary_eok": 10.5, "nov_ebt_eok": 3.8, "note": "Synthetic baseline: Q4 Dec surge +12.8%"},
+    {"year": 2024, "oct_rev_eok": 27.0, "nov_rev_eok": 24.0, "dec_rev_eok": 29.0, "nov_salary_eok": 11.8, "nov_ebt_eok": 2.6, "note": "Synthetic pre-winter dip (-11.1% MoM) -> Dec rebound (+20.8%)"},
+    {"year": 2025, "oct_rev_eok": 26.5, "nov_rev_eok": 28.0, "dec_rev_eok": 33.6, "nov_salary_eok": 12.8, "nov_ebt_eok": 3.1, "note": "Synthetic expansion year -> Dec peak (+20.0%)"},
+    {"year": 2026, "oct_rev_eok": 30.5, "nov_rev_eok": 27.0, "dec_rev_eok": 32.4, "nov_salary_eok": 13.8, "nov_ebt_eok": 1.6, "note": "Synthetic target calibration (+20.0% Dec backcast)"}
+  ]
+}

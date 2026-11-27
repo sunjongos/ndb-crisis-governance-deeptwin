@@ -1,0 +1,19 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Strict Containment: Local hospital confidential overrides & runtime logs
+data/local_hospital_profile.json
+data/*.local.db
+data/*.db-wal
+data/*.db-shm
+.env
+*.env
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

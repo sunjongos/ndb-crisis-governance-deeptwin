@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Crisis Governance & Decision Deep Twin Cockpit v2.0</title>
+<style>
+  :root { --bg:#0B1120; --panel:#111827; --card:#1E293B; --border:#334155; --cyan:#38BDF8; --amber:#FBBF24; --red:#F87171; --green:#34D399; --txt:#F8FAFC; --muted:#94A3B8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Pretendard','Malgun Gothic',system-ui,sans-serif; background:var(--bg); color:var(--txt); line-height:1.5; padding:20px; word-break:keep-all; }
+  .wrap { max-width:1320px; margin:0 auto; }
+  .header { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:16px; }
+  .badge { font-size:11px; color:var(--cyan); font-weight:800; letter-spacing:0.8px; text-transform:uppercase; }
+  h1 { font-size:22px; font-weight:800; margin-top:4px; }
+  .preset-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .btn { background:var(--card); color:var(--txt); border:1px solid var(--border); border-radius:6px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer; transition:0.15s; }
+  .btn:hover { border-color:var(--cyan); color:var(--cyan); }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:16px; }
+  @media (max-width: 960px) { .grid-2, .grid-3 { grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; }
+  .panel h2 { font-size:15px; color:var(--amber); margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:7px; display:flex; justify-content:space-between; align-items:center; }
+  .ctrl { margin-bottom:10px; }
+  .ctrl label { display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:4px; color:#E2E8F0; }
+  input[type=range], input[type=number], select { width:100%; accent-color:var(--cyan); background:var(--card); color:#FFF; border:1px solid var(--border); padding:6px 8px; border-radius:6px; font-size:12.5px; }
+  .inline-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .out-box { background:var(--card); border-left:4px solid var(--cyan); border-radius:6px; padding:11px 13px; margin-top:10px; font-size:12.3px; }
+  .out-box.alert { border-left-color:var(--red); background:rgba(185,28,28,0.16); }
+  .kpi-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+  .kpi { background:var(--card); padding:8px; border-radius:6px; text-align:center; border:1px solid var(--border); }
+  .kpi .k { font-size:10.5px; color:var(--muted); }
+  .kpi .v { font-size:15.5px; font-weight:800; color:var(--cyan); margin-top:2px; }
+  table { width:100%; border-collapse:collapse; font-size:11.6px; margin-top:6px; }
+  th { background:#0F172A; color:var(--cyan); text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); }
+  td { padding:6px 8px; border-bottom:1px solid rgba(51,65,85,0.6); vertical-align:top; }
+  tr.crit td { background:rgba(239,68,68,0.10); }
+  tr.mgmt td { background:rgba(56,189,248,0.07); }
+  code { color:var(--amber); font-size:11px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="badge">Neurosymbolic Deep Twin v2.0 · Memory ✖️ 12 Soul Axioms ✖️ 5-Loop Harness</div>
+      <h1>🛡️ 통합 병원 위기관리 & 경영의사결정 실시간 시뮬레이터 (<span id="hdr_name"></span>)</h1>
+    </div>
+    <div style="text-align:right; font-size:12px; color:var(--muted);">
+      <div>기준 보유현금: <strong style="color:var(--green);" id="hdr_cash"></strong></div>
+      <div id="hdr_bep"></div>
+    </div>
+  </div>
+
+  <div class="preset-bar">
+    <button class="btn" onclick="applyPreset('weekend_cliff')">📉 프리셋 1: 숨겨진 주말 병상절벽 (TC-02)</button>
+    <button class="btn" onclick="applyPreset('cash_illusion')">💡 프리셋 2: 누적수지차 현금착시 교정 (AX-02)</button>
+    <button class="btn" onclick="applyPreset('true_insolvency')">🚨 프리셋 3: 실제 은행잔고 안전선 침범 (D-T5)</button>
+    <button class="btn" onclick="applyPreset('ransomware_45m')">💻 프리셋 4: 랜섬웨어 45분 수기전환 (TC-04)</button>
+    <button class="btn" onclick="applyPreset('or_ups_deficit')">⚡ 프리셋 5: 수술실 정전 UPS 부족 (TC-05)</button>
+    <button class="btn" onclick="copyDirective()">📋 현재 RACI 지시서 복사</button>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2><span>📉 [모듈 A] 재원보존 법칙 · 수납매출 · AX-02 유동성 분별기</span><span id="m_basket" style="font-size:12px;"></span></h2>
+      <div class="ctrl">
+        <label><span>금요일 08:00 재원환자 수</span><span id="lbl_beds"></span></label>
+        <input type="range" id="in_beds" min="0" max="105" value="62" oninput="runMgmt()">
+      </div>
+      <div class="inline-2">
+        <div class="ctrl">
+          <label><span>금·토 퇴원예정 (명)</span><span id="lbl_wdis">26</span></label>
+          <input type="range" id="in_wdis" min="0" max="50" value="26" oninput="runMgmt()">
+        </div>
+        <div class="ctrl">
+          <label><span>금·토 계획입원+낮병동환산</span><span id="lbl_wadm">8</span></label>
+          <input type="range" id="in_wadm" min="0" max="35" value="8" oninput="runMgmt()">
+        </div>
+      </div>
+      <div class="ctrl">
+        <label><span>당월 예상 수납매출 (억원 · 퇴원수납 확정기준)</span><span id="lbl_rev"></span></label>
+        <input type="range" id="in_rev" min="18.0" max="38.0" step="0.2" value="26.8" oninput="runMgmt()">
+      </div>
+      <div class="inline-2">
+        <div class="ctrl">
+          <label><span>보고된 현금 수치 (억원)</span></label>
+          <input type="number" id="in_cash_val" step="0.5" value="85.0" oninput="runMgmt()">
+        </div>
+        <div class="ctrl">
+          <label><span>현금 지표 기준 (AX-02 분별)</span></label>
+          <select id="in_cash_basis" onchange="runMgmt()">
+            <option value="BANK_ACTUAL" selected>실제 은행 계좌잔고 (BANK_ACTUAL)</option>
+            <option value="YTD_NET_CF">현금흐름표 누적수지차 (YTD_NET_CF)</option>
+          </select>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k">자동 발령 / 월요일 예측병상</div><div class="v" id="m_stage"></div></div>
+        <div class="kpi"><div class="k">추정 세전이익 (OPM)</div><div class="v" id="m_ebt"></div></div>
+        <div class="kpi"><div class="k">원가레버리지 / 차월 역산</div><div class="v" id="m_lev"></div></div>
+      </div>
+      <div class="out-box alert" id="m_directive"></div>
+    </div>
+
+    <div class="panel">
+      <h2><span>⚡ [모듈 B] 8대 재난 BIA 물리량 · 예비전원 마진 · 5년 기대비용 DA</span><span id="d_gate" style="font-size:12px;"></span></h2>
+      <div class="ctrl">
+        <label><span>재난 유형 (All-Hazards 8종)</span></label>
+        <select id="in_haz" onchange="runDis()"><option value='ransomware_emr' >랜섬웨어·EMR/OCS/PACS 전산 마비 ( 기본 S=8 )</option><option value='power_ats_fail' >수술·중환자 한전 정전 및 ATS/비상발전 전환 장애 ( 기본 S=9 )</option><option value='fire' >병동·특수구역 화재 및 연기 확산 ( 기본 S=10 )</option><option value='medical_gas' >중앙 의료가스(산소·흡인) 공급 압력 저하·중단 ( 기본 S=10 )</option><option value='flood' selected>지하 수전설비·저수조·기계실 집중호우 침수 ( 기본 S=9 )</option><option value='elevator' >수술실↔병동 수직 이송 승강기 전면 고장 ( 기본 S=8 )</option><option value='infection_quarantine' >원내 집단감염(CRE·호흡기감염 등) 코호트 병동 격리 ( 기본 S=9 )</option><option value='hira_claim_freeze' >청구 S/W·인증서 마비 또는 대규모 심사 지급보류 ( 기본 S=7 )</option></select>
+      </div>
+      <div class="inline-2">
+        <div class="ctrl">
+          <label><span>예상 중단 시간 (Hours)</span><span id="lbl_hours">2016h (84.0일)</span></label>
+          <input type="number" id="in_hours" min="0.25" max="2880" step="0.25" value="2016" oninput="runDis()">
+        </div>
+        <div class="ctrl">
+          <label><span>지휘권자 재실 상태 (AX-07)</span></label>
+          <select id="in_leader" onchange="runDis()">
+            <option value="CEO" selected>대표원장 재실 (Primary A)</option>
+            <option value="MED">대표원장 부재 ➔ 1순위 의료원장 대행</option>
+            <option value="EXEC">원장단 동시부재 ➔ 2순위 경영실장 대행</option>
+          </select>
+        </div>
+      </div>
+      <div class="inline-2">
+        <div class="ctrl">
+          <label><span>예비 UPS/산소 지속시간 (분)</span></label>
+          <input type="number" id="in_ups" min="5" max="600" value="120" oninput="runDis()">
+        </div>
+        <div class="ctrl">
+          <label><span>복구 소요시간 (분 · 단기재난용)</span></label>
+          <input type="number" id="in_rest" min="10" max="600" value="60" oninput="runDis()">
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k">① 전면휴원 (5년 기대)</div><div class="v" id="d_c1" style="color:var(--red);"></div></div>
+        <div class="kpi"><div class="k">② 단계복구 (5년 기대)</div><div class="v" id="d_c2" style="color:var(--amber);"></div></div>
+        <div class="kpi"><div class="k">③ 근원개선 (최적 argmin)</div><div class="v" id="d_c3" style="color:var(--green);"></div></div>
+      </div>
+      <div class="out-box" id="d_directive"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:16px;">
+    <h2><span>🧭 [모듈 C] 종병 승격 인건비 가위효과 (J-Curve) & KT-PPA 검증기 (AX-11)</span><span id="p_verdict" style="font-size:12px;"></span></h2>
+    <div class="grid-3" style="margin-bottom:6px;">
+      <div class="ctrl">
+        <label><span>승격 시 월 추가 고정비 (인건비·당직 · 억원)</span><span id="lbl_p_fix">+3.8억</span></label>
+        <input type="range" id="in_p_fix" min="1.0" max="7.0" step="0.2" value="3.8" oninput="runPPA()">
+      </div>
+      <div class="ctrl">
+        <label><span>초기 시설·장비 CAPEX (억원)</span><span id="lbl_p_capex">24.0억</span></label>
+        <input type="range" id="in_p_capex" min="4.0" max="45.0" step="1.0" value="24.0" oninput="runPPA()">
+      </div>
+      <div class="ctrl">
+        <label><span>초기 6개월 월 증분수입 (억원)</span><span id="lbl_p_rev1">+1.4억</span></label>
+        <input type="range" id="in_p_rev1" min="0.0" max="6.0" step="0.2" value="1.4" oninput="runPPA()">
+      </div>
+    </div>
+    <div class="out-box" id="p_directive"></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:16px;">
+    <h2>🚦 Dual Trigger Point & RACI 자동 발령 매트릭스 (D-T1~T6 & M-T1~T4)</h2>
+    <table>
+      <thead><tr><th>코드</th><th>발령 단계</th><th>정량 발동 조건</th><th>강제 실행 프로토콜 (M=1)</th><th>최종결정(A) · 시한</th></tr></thead>
+      <tbody><tr class='mgmt'><td><strong>M-T1</strong></td><td>경영 1단계 주의 (Yellow)</td><td>08:00 재원 74병상 미만</td><td>아침 회진 대시보드 경보 발송, 퇴원예정 대비 외래 입원대기 매칭, 검진 유소견 당일 안내</td><td><strong>경영실장</strong> (당일 10:00)</td></tr><tr class='mgmt'><td><strong>M-T2</strong></td><td>경영 2단계 경계 (Orange)</td><td>08:00 재원 67병상 미만 또는 주말 퇴원예정 25명 이상</td><td>목·금 계획입원(수술·시술·정밀검사·수액) 사전배정 의무화 및 유휴병동 6시간 낮병동 즉시 가동</td><td><strong>의료원장</strong> (목요일 14:00 선제발동)</td></tr><tr class='mgmt'><td><strong>M-T3</strong></td><td>경영 3단계 심각 (Red)</td><td>08:00 재원(또는 월요일 예측재원) 59병상 미만</td><td>전 진료과 외래·응급 적응증 환자 원내입원 최우선 발령, KT PA(IS 병목) 일일점검, 월말 중간수납 준비</td><td><strong>대표원장</strong> (즉시 발령)</td></tr><tr class='mgmt'><td><strong>M-T4</strong></td><td>경영 4단계 중대 (Black)</td><td>재원 49병상 미만 또는 월말 수납예측이 손익분기(25.00억) 근접</td><td>불급 약품·치료재료 선발주 전면 동결(Freeze), 차월잠식 조기퇴원 엄금, 별도산정 누락 전수 회수</td><td><strong>대표원장·위기관리위</strong> (즉시 발령)</td></tr><tr class=''><td><strong>D-T1</strong></td><td>재난 1단계 주의</td><td>기상특보·정전예고·보안경보 수신</td><td>위기관리위 연락망 가동, 비상발전 연료·오프라인 백업·차수판 사전점검</td><td><strong>경영실장</strong> (특보 후 2시간 내)</td></tr><tr class=''><td><strong>D-T2</strong></td><td>재난 2단계 경계</td><td>정전 발생(발전기 정상) 또는 EMR·전산 30분 이상 장애</td><td>즉시 수기 처방·투약 2인확인 전환, 감염 의심망 물리 격리, 예정수술 안전 재평가</td><td><strong>의료원장</strong> (30분 이내)</td></tr><tr class=''><td><strong>D-T3</strong></td><td>재난 3단계 심각</td><td>필수 생명안전 기능 일부 상실(발전·산소·급수·코호트격리) 또는 국지 화재</td><td>신규 입원·비응급 수술 전면 중단, 예비전원/산소 마진 계측 후 중증환자 전원 확정</td><td><strong>대표원장</strong> (30분 이내)</td></tr><tr class=''><td><strong>D-T4</strong></td><td>재난 4단계 중대</td><td>필수기능 24시간 이상 유지 불가 또는 확산 화재·전산 72시간 마비</td><td>전면 전원 개시(중증➔이동지원➔안정 순), 외래 중단, 관할 보건소·심평원 공식 보고</td><td><strong>대표원장·위기관리위</strong> (1시간 내 협력병원 연결)</td></tr><tr class=''><td><strong>D-T5</strong></td><td>유동성·장기축소 경보</td><td>복구 14일 초과 또는 실제 은행보유현금이 안전운전자금(50.0억) 하회</td><td>3-Bucket 비상자금 재편, 재량 CAPEX 전면 보류, 기업휴지보험·임대인 분담 청구 착수</td><td><strong>대표원장·경영실장</strong> (24시간 이내)</td></tr><tr class=''><td><strong>D-T6</strong></td><td>근원 복구투자 결단</td><td>복구 예상 8주(56일) 초과 또는 구조적 설비 재발 위험 지속</td><td>전면휴원 vs 단계복구 vs 단계복구+근원개선 중 5년 기대비용 최소안(argmin) 채택·집행</td><td><strong>대표원장</strong> (72시간 이내)</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>⚙️ 통합 FMEA Top 12 (RPN≥200 또는 S≥9 즉시개선 게이트)</h2>
+      <table>
+        <thead><tr><th>코드</th><th>트랙</th><th>고장 모드</th><th>S×O×D</th><th>RPN</th><th>게이트</th><th>선제 대응</th></tr></thead>
+        <tbody><tr class='crit'><td><code>FMEA-01</code></td><td>MANAGEMENT</td><td>금·토 집중퇴원 시 목·금 계획입원 백업 부재로 주말·월초 병상절벽 발생</td><td>8×7×6</td><td><strong>336</strong></td><td>IMMEDIATE</td><td>M-T2 발동: 목요일 14시 주말 순유출 예측 시 계획입원·낮병동 선제 배정</td></tr><tr class='crit'><td><code>FMEA-02</code></td><td>MANAGEMENT</td><td>표준진료·인증 교육 후 일부 진료과 방어적 과소입원·기계적 조기퇴원 오독</td><td>8×7×5</td><td><strong>280</strong></td><td>IMMEDIATE</td><td>KT PA(IS/IS NOT)로 하락 센터만 분리해 근거기반 Nudge 입원상담 교정</td></tr><tr class='crit'><td><code>FMEA-03</code></td><td>DISASTER</td><td>랜섬웨어 감염으로 EMR·OCS·PACS 동시 마비 및 처방·청구 중단</td><td>8×5×6</td><td><strong>240</strong></td><td>IMMEDIATE</td><td>망분리·오프라인 불변백업 및 BIA 30분 내 수기처방+2인확인 전환 훈련</td></tr><tr class='crit'><td><code>FMEA-05</code></td><td>MANAGEMENT</td><td>종합검진 유소견자의 본과 외래·정밀검사·수액 클리닉 연결 누수</td><td>6×8×5</td><td><strong>240</strong></td><td>IMMEDIATE</td><td>검진 유소견 당일 본과 1-Click 패스트트랙 및 AI CRM 해피콜 연결</td></tr><tr class='crit'><td><code>FMEA-04</code></td><td>DISASTER</td><td>수술 중 한전 정전 발생 + ATS/비상발전기 자동전환 실패</td><td>9×4×6</td><td><strong>216</strong></td><td>IMMEDIATE</td><td>월 1회 실부하 전환시험 및 수술실 UPS 잔여시간 대비 복구시간 안전마진 검증</td></tr><tr class='crit'><td><code>FMEA-06</code></td><td>BILLING</td><td>반복 심사삭감 항목이 처방 진료과에 환류되지 않아 동일 삭감 재발</td><td>6×6×6</td><td><strong>216</strong></td><td>IMMEDIATE</td><td>월별 과별 삭감 Top 5 피드백 회의 및 청구 전 사전점검(SAMAS) 의무화</td></tr><tr class='crit'><td><code>FMEA-07</code></td><td>MANAGEMENT</td><td>주력 수술과 외래 슬롯 공실 및 유휴 병동 낮병동(6시간) 미활용</td><td>6×6×6</td><td><strong>216</strong></td><td>IMMEDIATE</td><td>유휴 병동 당일 시술·주사·재활 낮병동 가동 및 과별 책임병상 운영</td></tr><tr class='crit'><td><code>FMEA-08</code></td><td>BILLING</td><td>심평원 급여기준·고시 개정사항 원내 처방코드 미반영으로 대량 삭감</td><td>7×5×6</td><td><strong>210</strong></td><td>IMMEDIATE</td><td>심평원 고시 상시 모니터링 및 처방 묶음코드 즉시 업데이트</td></tr><tr class='crit'><td><code>FMEA-10</code></td><td>MANAGEMENT</td><td>당월 수납실적 보전 목적의 무리한 조기퇴원으로 익월 기초병상 붕괴</td><td>8×5×5</td><td><strong>200</strong></td><td>IMMEDIATE</td><td>AX-03 차월잠식 차단 게이트: 조기퇴원 금지 및 장기환자 월말 중간수납 실행</td></tr><tr class=''><td><code>FMEA-09</code></td><td>MANAGEMENT</td><td>저마진 위기월에 월말 세금계산서 대량 선입고로 당월 순이익 급락</td><td>8×4×6</td><td><strong>192</strong></td><td>PLANNED</td><td>M-T4 발동 시 불급 약품·치료재료 선발주 전면 동결(Freeze) 및 재고 소진</td></tr><tr class=''><td><code>FMEA-11</code></td><td>BILLING</td><td>수술·시술 별도산정 치료재료 바코드/처방코드 누락</td><td>6×6×5</td><td><strong>180</strong></td><td>PLANNED</td><td>수술실 불출기록↔원무 청구내역 일일 자동 대사</td></tr><tr class='crit'><td><code>FMEA-12</code></td><td>DISASTER</td><td>원내 다제내성균(CRE)·호흡기 감염 집단발생으로 병동 코호트 폐쇄</td><td>9×3×6</td><td><strong>162</strong></td><td>IMMEDIATE</td><td>BIA 1시간 내 코호트 격리·접촉자 전수검사·보건소 신고 및 비격리병동 회전율 보완</td></tr></tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>🧬 Soul Layer — 12대 불변 암묵지 기호 공리</h2>
+      <table>
+        <thead><tr><th>코드</th><th>공리명</th><th>심볼릭 제약식</th><th>핵심 원칙</th></tr></thead>
+        <tbody><tr><td><code>AX-01</code></td><td><strong>수납기준 공식주의</strong></td><td><code>Official_Rev == Cash_Discharge_Basis</code></td><td>병원 공식 손익·자금 결산은 수납수입(퇴원·중간수납 확정) 기준으로 통일하며 발생수입(WIP)은 선행 참고치로 분리한다.</td></tr><tr><td><code>AX-02</code></td><td><strong>현금기준 분별 및 3-Bucket 원칙</strong></td><td><code>Reject(YTD_Net_CF_Illusion) & Alarm_If(Bank_Cash < 50.0억)</code></td><td>연초 0원 기준 누적수지차를 은행 실잔고로 오독하는 착시는 기각하되, 실제 은행잔고가 안전운전자금 미만이면 즉시 경보한다.</td></tr><tr><td><code>AX-03</code></td><td><strong>차월 잠식 조기퇴원 금지</strong></td><td><code>End_Census >= 59 & Net_2M_EV(Early_Discharge) >= 0</code></td><td>당월 말 수납 숫자를 맞추려 치료 필요 환자를 억지로 조기퇴원시키면 익월 기초병상과 성수기 매출이 파괴된다.</td></tr><tr><td><code>AX-04</code></td><td><strong>KT IS/IS NOT 핀포인트 타격</strong></td><td><code>Strike(IS_Set) & Protect(IS_NOT_Set)</code></td><td>매출 하락 시 전 진료과를 일괄 질책하지 않고 목표 상회 부서(IS NOT)와 실제 병목 부서(IS)를 수학적으로 분리한다.</td></tr><tr><td><code>AX-05</code></td><td><strong>공헌이익 손실 및 5년 기대비용 기준</strong></td><td><code>Loss_CM = dRev * (1 - 0.200); argmin E[C_5yr]</code></td><td>진료중단 손실은 변동원가 미발생분을 차감한 공헌이익 감소액과 재발률을 반영한 5년 기대비용 최소화로 평가한다.</td></tr><tr><td><code>AX-06</code></td><td><strong>근거 기반 설득 × Nudge 원칙</strong></td><td><code>Fact + Plain_Explain + Nudge -> Optimal_Care</code></td><td>표준진료·인증 지침을 방어적 과소입원·기계적 퇴원으로 과잉 오독하지 않는다.</td></tr><tr><td><code>AX-07</code></td><td><strong>단일 지휘권 & 무공백 대행사슬</strong></td><td><code>Acting_Chain = [CEO, Medical_Dir, Exec_Dir]</code></td><td>위기 시 단일 최종결정권(A)으로 지체 없는 결단을 내리되 부재 시 자동 승계 사슬로 공백 0분을 보장한다.</td></tr><tr><td><code>AX-08</code></td><td><strong>저마진 구간 T6 원가레버리지 증폭</strong></td><td><code>Leverage = 1 / max(OPM, 0.01)</code></td><td>영업이익률이 하락한 위기월일수록 원가절감 1원의 매출환산 레버리지가 급증한다.</td></tr><tr><td><code>AX-09</code></td><td><strong>재원환자 보존법칙 & 주말절벽 선제방어</strong></td><td><code>N_stay(t+k) = N_stay(t) + Sum(Adm + DayWard - Dis)</code></td><td>금요일 아침 병상 수 착시에 속지 않고 주말 순유출입 보존방정식으로 월요일 아침 병상을 선행 예측한다.</td></tr><tr><td><code>AX-10</code></td><td><strong>생명안전 S>=9 절대 우선 게이트</strong></td><td><code>If Severity >= 9 or T_reserve < T_restore -> IMMEDIATE_GATE</code></td><td>FMEA 총점(RPN)이 낮더라도 생명 직결 치명도(S>=9) 또는 예비전원/산소 부족 시 즉시 비상게이트를 연다.</td></tr><tr><td><code>AX-11</code></td><td><strong>종병승격 인건비 가위효과(J-Curve) 검증</strong></td><td><code>Min_12m_Cash(Upgrade) >= 50.0억 & Pre_Census_Ready</code></td><td>종병 승격·병상 증설 시 고정 인건비는 즉시 급증하고 종별가산 매출은 지연되는 가위효과를 사전 검증한다.</td></tr><tr><td><code>AX-12</code></td><td><strong>인식론적 겸손 & Munger TOO TOUGH 보류</strong></td><td><code>If CI_90_Width > Gate_Width -> Basket = TOO_TOUGH</code></td><td>경과일수 누락·데이터 기준 충돌·미확인 고시 루머 상태에서는 비가역적 결정을 보류하고 핵심 관측치를 먼저 수집한다.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const PROF = {"hospital_name": "Reference 100-Bed Acute Secondary Hospital", "licensed_beds": 108, "operating_beds": 100, "avg_monthly_rev_eok": 30.0, "daily_rev_eok": 1.0, "monthly_fixed_cost_eok": 20.0, "daily_fixed_cost_eok": 0.66, "variable_cost_rate": 0.2, "non_operating_net_eok": 0.0, "bep_monthly_rev_eok": 25.0, "actual_cash_reserve_eok": 85.0, "bucket1_safety_cash_eok": 50.0, "bucket2_tax_buffer_eok": 10.0, "bucket3_strategic_cash_eok": 25.0, "dec_seasonal_surge_pct": 20.0, "occupancy_triggers": {"m_t1_beds": 74, "m_t2_beds": 67, "m_t3_beds": 59, "m_t4_beds": 49, "weekend_discharge_warn": 25}, "seasonal_benchmarks": [{"year": 2023, "oct_rev_eok": 22.0, "nov_rev_eok": 23.5, "dec_rev_eok": 26.5, "nov_salary_eok": 10.5, "nov_ebt_eok": 3.8, "note": "Synthetic baseline: Q4 winter surge +12.8%"}, {"year": 2024, "oct_rev_eok": 27.0, "nov_rev_eok": 24.0, "dec_rev_eok": 29.0, "nov_salary_eok": 11.8, "nov_ebt_eok": 2.6, "note": "Synthetic pre-winter dip (-11.1% MoM) -> Dec rebound (+20.8%)"}, {"year": 2025, "oct_rev_eok": 26.5, "nov_rev_eok": 28.0, "dec_rev_eok": 33.6, "nov_salary_eok": 12.8, "nov_ebt_eok": 3.1, "note": "Synthetic growth year -> Dec peak (+20.0%)"}, {"year": 2026, "oct_rev_eok": 30.5, "nov_rev_eok": 27.0, "dec_rev_eok": 32.4, "nov_salary_eok": 13.8, "nov_ebt_eok": 1.6, "note": "Synthetic target calibration (+20.0% Dec backcast)"}], "computed_bep_monthly_rev_eok": 25.0};
+const HAZARDS = {"ransomware_emr": {"label": "랜섬웨어·EMR/OCS/PACS 전산 마비", "category": "it_continuity", "bia_codes": ["BIA-04", "BIA-08", "BIA-09"], "default_severity": 8, "structural_capex_eok": 1.8, "temp_recovery_cost_eok": 0.9, "shutdown_fixed_penalty_eok": 1.2, "keep_ratio_staged": 0.65, "immediate_protocol": ["감염 의심 서버·단말기 네트워크 물리적 분리(Air-Gap) 및 백업 스토리지 쓰기 잠금", "BIA 30분(0.5h) 이내 비상 수기 처방전·투약 2인 교차확인(Dual-Sign) 및 로컬 PACS 전환", "개인정보보호위원회·보건소·KISA 침해사고 법정 통지 요건 즉시 점검"]}, "power_ats_fail": {"label": "수술·중환자 한전 정전 및 ATS/비상발전 전환 장애", "category": "life_safety_power", "bia_codes": ["BIA-02", "BIA-03", "BIA-06", "BIA-07"], "default_severity": 9, "structural_capex_eok": 3.5, "temp_recovery_cost_eok": 1.5, "shutdown_fixed_penalty_eok": 2.5, "keep_ratio_staged": 0.45, "immediate_protocol": ["수술실 무정전전원(UPS) 잔여 시간 즉시 계측 및 신규 마취·피부절개 전면 중단", "진행 중 수술 최단 안전 종결 및 수동 환기(Ambu-bag)·이동형 모니터 즉시 대기", "예비전원 지속시간 < 복구 예상시간 시 중증·산소의존 환자 119·협력병원 긴급 전원 발동"]}, "fire": {"label": "병동·특수구역 화재 및 연기 확산", "category": "life_safety_fire", "bia_codes": ["BIA-01", "BIA-02", "BIA-03", "BIA-05"], "default_severity": 10, "structural_capex_eok": 6.0, "temp_recovery_cost_eok": 4.5, "shutdown_fixed_penalty_eok": 4.0, "keep_ratio_staged": 0.35, "immediate_protocol": ["RACE 프로토콜(화재발견-초기소화-방화문폐쇄-수평피난) 0시간 즉시 가동", "거동불가 중환자(와상) 수평 방화구획 우선 대피 후 피난시트 계단 수직피난(승강기 탑승 금지)", "산소 바이패스 밸브 구역별 통제(의료진 승인 하) 및 소방서 현장지휘소 통합"]}, "medical_gas": {"label": "중앙 의료가스(산소·흡인) 공급 압력 저하·중단", "category": "life_safety_gas", "bia_codes": ["BIA-02", "BIA-03"], "default_severity": 10, "structural_capex_eok": 2.4, "temp_recovery_cost_eok": 1.0, "shutdown_fixed_penalty_eok": 1.8, "keep_ratio_staged": 0.5, "immediate_protocol": ["중환자실·수술실·응급실 산소 의존 환자 전수 파악 및 이동형 예비 산소실린더 즉시 연결", "산소 소모율(L/min) 대비 보유 실린더 잔여 시간 계산 후 부족 시 즉시 협력병원 전원", "비응급 전신마취 수술 즉시 연기 및 매니폴드·기화기 누설 긴급 차단"]}, "flood": {"label": "지하 수전설비·저수조·기계실 집중호우 침수", "category": "facility_structural", "bia_codes": ["BIA-02", "BIA-05", "BIA-06", "BIA-07"], "default_severity": 9, "structural_capex_eok": 6.0, "temp_recovery_cost_eok": 7.0, "shutdown_fixed_penalty_eok": 5.0, "keep_ratio_staged": 0.4, "immediate_protocol": ["침수 구역 감전 방지 선제 단전 및 지상 비상발전차·임시 급수차 즉시 연결", "차수판 전개·대용량 배수펌프 가동 및 약품·검체 냉장고 비상전원 이관(BIA 4시간 내)", "장기 복구(8주+) 예상 시 전면휴원 대신 단계복구+수전설비 상층 이전(5년 기대비용 최소안) 채택"]}, "elevator": {"label": "수술실↔병동 수직 이송 승강기 전면 고장", "category": "facility_transport", "bia_codes": ["BIA-05", "BIA-08"], "default_severity": 8, "structural_capex_eok": 1.5, "temp_recovery_cost_eok": 0.5, "shutdown_fixed_penalty_eok": 0.8, "keep_ratio_staged": 0.75, "immediate_protocol": ["승강기 갇힘 환자 유무 즉시 확인 및 유지보수사 비상구출 SLA(30분 내) 호출", "수술 후 회복실(PACU) 체류 연장 및 계단 이송장비(Stair Chair) 전담팀 배치", "고령·척추·관절 보행불가 외래환자 1층 임시 진료실 배정"]}, "infection_quarantine": {"label": "원내 집단감염(CRE·호흡기감염 등) 코호트 병동 격리", "category": "clinical_infection", "bia_codes": ["BIA-07", "BIA-08", "BIA-10"], "default_severity": 9, "structural_capex_eok": 1.6, "temp_recovery_cost_eok": 0.8, "shutdown_fixed_penalty_eok": 2.0, "keep_ratio_staged": 0.78, "immediate_protocol": ["발생 병실·구역 즉시 코호트 격리(신규 입실 동결) 및 접촉자 전수 능동감시·선제검사", "전담 간호인력 분리 배치(교차오염 차단) 및 관할 보건소 법정감염병 즉시 신고", "유효 가동병상 축소분 반영해 비격리 병동 회전율·낮병동 가동으로 손익 완충"]}, "hira_claim_freeze": {"label": "청구 S/W·인증서 마비 또는 대규모 심사 지급보류", "category": "financial_billing", "bia_codes": ["BIA-09"], "default_severity": 7, "structural_capex_eok": 0.8, "temp_recovery_cost_eok": 0.4, "shutdown_fixed_penalty_eok": 0.6, "keep_ratio_staged": 0.92, "immediate_protocol": ["청구 DB 일일 오프라인 소산본 복원 및 BIA 72시간 내 대체 청구 단말기 가동", "지급보류 발생 시 보류 사유코드 전수 분해 후 표준 의학적 타당성 소견서 일괄 재청구", "공단 요양급여비 입금 지연 기간 중 Bucket-1 안전운전자금 단기 유동성 브릿지 가동"]}};
+
+document.getElementById('hdr_name').innerText = PROF.hospital_name;
+document.getElementById('hdr_cash').innerText = PROF.actual_cash_reserve_eok.toFixed(1) + '억 (안전선 Bucket-1: ' + PROF.bucket1_safety_cash_eok.toFixed(1) + '억)';
+document.getElementById('hdr_bep').innerText = '운영병상: ' + PROF.operating_beds + '병상 · 손익분기(BEP): ' + PROF.bep_monthly_rev_eok.toFixed(2) + '억';
+document.getElementById('in_cash_val').value = PROF.actual_cash_reserve_eok;
+
+function runMgmt() {
+  const beds = parseInt(document.getElementById('in_beds').value);
+  const wdis = parseInt(document.getElementById('in_wdis').value);
+  const wadm = parseInt(document.getElementById('in_wadm').value);
+  const rev  = parseFloat(document.getElementById('in_rev').value);
+  const repCash = parseFloat(document.getElementById('in_cash_val').value || 0);
+  const basis = document.getElementById('in_cash_basis').value;
+
+  const occ = (beds / PROF.operating_beds * 100).toFixed(1);
+  const monBeds = Math.max(0, beds + wadm - wdis);
+  const effMinBeds = Math.min(beds, monBeds);
+  document.getElementById('lbl_beds').innerText = beds + '병상 (' + occ + '%) ➔ 월요일 예측 ' + monBeds + '병상';
+  document.getElementById('lbl_wdis').innerText = wdis + '명';
+  document.getElementById('lbl_wadm').innerText = wadm + '명';
+  document.getElementById('lbl_rev').innerText  = rev.toFixed(2) + '억 원';
+
+  const op = rev - PROF.monthly_fixed_cost_eok - rev * PROF.variable_cost_rate;
+  const ebt = op + (PROF.non_operating_net_eok || 0);
+  const opm = rev > 0.05 ? (op / rev) : -1.0;
+  const lev = rev <= 0.05 ? 100.0 : (opm > 0 ? (1.0 / Math.max(0.01, opm)) : 50.0);
+  const nextTarget = (rev * (1 + PROF.dec_seasonal_surge_pct / 100)).toFixed(1);
+
+  let cashNote = '';
+  let trueInsolvency = false;
+  if (basis === 'YTD_NET_CF') {
+    cashNote = '<br/>🛡️ <strong>[AX-02 현금착시 차단]</strong> 입력치 ' + repCash.toFixed(1) + '억(YTD 누적수지차)은 실잔고 오독이므로 기각(M=0) ➔ 기준 실보유현금 ' + PROF.actual_cash_reserve_eok.toFixed(1) + '억 적용.';
+  } else if (repCash < PROF.bucket1_safety_cash_eok) {
+    trueInsolvency = true;
+    cashNote = '<br/>🚨 <strong>[D-T5 실제 유동성 마지노선 침범!]</strong> 실보유 은행잔고(' + repCash.toFixed(1) + '억)가 필수 안전운전자금(' + PROF.bucket1_safety_cash_eok.toFixed(1) + '억)을 하회했습니다! 재량 CAPEX 즉시 동결!';
+  }
+
+  const tr = PROF.occupancy_triggers;
+  let stg = '정상 순항', col = '#34D399', basket = 'YES', msg = '';
+  if (trueInsolvency) {
+    stg = 'D-T5 유동성비상'; col = '#F87171'; basket = 'NO (CAPEX 동결)';
+    msg = '🚨 <strong>[D-T5 유동성 비상 발령]</strong> 3-Bucket 비상 재편 및 비필수 지출 전면 중단!';
+  } else if (effMinBeds <= tr.m_t4_beds || rev <= PROF.bep_monthly_rev_eok + 0.6) {
+    stg = 'M-T4 중대(Black)'; col = '#F87171'; basket = 'YES (비상방어)';
+    msg = '🚨 <strong>[M-T4 중대 발령 · A: 대표원장]</strong> 손익분기 근접! ① 불급 약품·치료재료 당월 선발주 전면 동결(Freeze) ② 조기퇴원 금지(AX-03 차월잠식 차단) ③ 장기재원 월말 중간수납 확정!';
+  } else if (effMinBeds < tr.m_t3_beds || rev < PROF.bep_monthly_rev_eok + 2.5) {
+    stg = 'M-T3 심각(Red)'; col = '#F87171'; basket = 'YES (비상입원)';
+    msg = '🚨 <strong>[M-T3 심각 발령 · A: 대표원장]</strong> 재원보존 예측 최저 ' + effMinBeds + '병상! 외래·응급 적응증 원내입원 최우선 및 KT PA(IS 병목 센터) 핀포인트 교정!';
+  } else if (effMinBeds < tr.m_t2_beds || wdis >= tr.weekend_discharge_warn) {
+    stg = 'M-T2 경계(Orange)'; col = '#FBBF24'; basket = 'YES (선제배정)';
+    msg = '⚠️ <strong>[M-T2 주말절벽 선제경보 · A: 의료원장]</strong> 목·금 계획입원(시술·수술·정밀검사) +' + Math.max(0, tr.m_t2_beds - monBeds) + '병상 보충 및 유휴병동 6시간 낮병동 가동!';
+  } else if (effMinBeds < tr.m_t1_beds) {
+    stg = 'M-T1 주의(Yellow)'; col = '#38BDF8';
+    msg = '🔔 <strong>[M-T1 주의 · A: 경영실장]</strong> 아침 회진 경보 공유 및 외래 입원대기·검진 유소견 당일 연결.';
+  } else {
+    msg = '✅ <strong>[정상 순항 구간]</strong> 주말 순유출입 보존 균형 양호 (월요일 예측 ' + monBeds + '병상).';
+  }
+
+  document.getElementById('m_basket').innerText = 'Munger Basket: ' + basket;
+  const stEl = document.getElementById('m_stage');
+  stEl.innerText = stg + ' (' + monBeds + '병상)'; stEl.style.color = col;
+  const ebEl = document.getElementById('m_ebt');
+  ebEl.innerText = ebt.toFixed(2) + '억 (' + (opm*100).toFixed(1) + '%)';
+  ebEl.style.color = ebt < 1.5 ? '#F87171' : '#34D399';
+  document.getElementById('m_lev').innerText = lev.toFixed(1) + '배 / ' + nextTarget + '억';
+  const box = document.getElementById('m_directive');
+  box.innerHTML = msg + cashNote;
+  box.className = (effMinBeds < tr.m_t2_beds || trueInsolvency) ? 'out-box alert' : 'out-box';
+}
+
+function runDis() {
+  const hzKey = document.getElementById('in_haz').value;
+  const hz = HAZARDS[hzKey];
+  const hours = Math.max(0.25, parseFloat(document.getElementById('in_hours').value || 1));
+  const days = hours / 24.0;
+  const leaderSel = document.getElementById('in_leader').value;
+  const upsMin = parseFloat(document.getElementById('in_ups').value || 60);
+  const restMin = parseFloat(document.getElementById('in_rest').value || 60);
+  document.getElementById('lbl_hours').innerText = hours.toFixed(2) + 'h (' + days.toFixed(2) + '일)';
+
+  const leaderTxt = leaderSel === 'CEO' ? '대표원장 (Primary A)' : (leaderSel === 'MED' ? '의료원장 (1순위 직무대행 · AX-07)' : '경영실장 (2순위 직무대행 · AX-07)');
+  const marginMin = upsMin - restMin;
+  const sev = hz.default_severity;
+  const gateTxt = sev >= 9 ? 'IMMEDIATE (S≥9 생명안전 강제게이트)' : 'IMMEDIATE (BIA 연속성)';
+  document.getElementById('d_gate').innerText = gateTxt;
+
+  const cm = 1.0 - PROF.variable_cost_rate;
+  const dRev = PROF.daily_rev_eok;
+  let bestTxt = '';
+  if (hours < 24.0) {
+    const subLoss = (dRev * days * (1 - hz.keep_ratio_staged) * cm).toFixed(3);
+    document.getElementById('d_c1').innerText = '단기장애';
+    document.getElementById('d_c2').innerText = subLoss + '억 손실';
+    document.getElementById('d_c3').innerText = 'CAPEX 0억 ★';
+    bestTxt = 'BIA 단기 무중단 프로토콜 즉시 가동 (불필요 시설재건축 CAPEX 배제)';
+  } else {
+    const o1 = (dRev * days * cm * 1.25 + hz.shutdown_fixed_penalty_eok) * 1.25;
+    const o2_1 = dRev * (days * 1.25) * (1 - hz.keep_ratio_staged) * cm * 1.08 + hz.temp_recovery_cost_eok;
+    const o2 = o2_1 * 1.25;
+    const o3_rec = dRev * Math.min(14, days * 0.25) * 0.25 * cm + hz.structural_capex_eok * 0.15;
+    const o3 = (o2_1 + hz.structural_capex_eok) + 0.12 * o3_rec;
+    document.getElementById('d_c1').innerText = o1.toFixed(1) + '억';
+    document.getElementById('d_c2').innerText = o2.toFixed(1) + '억';
+    document.getElementById('d_c3').innerText = o3.toFixed(1) + '억 ★';
+    const minVal = Math.min(o1, o2, o3);
+    bestTxt = minVal === o3 ? '③ 단계복구 + 근원개선 투자 (5년 기대비용 최소)' : (minVal === o2 ? '② 단계복구 (부분진료 유지)' : '① 단기 전면복구');
+  }
+
+  const marginWarn = (sev >= 9 && marginMin < 0)
+    ? '<br/>🚨 <strong>[AX-10 예비전원/산소 마진 부족 (' + marginMin.toFixed(0) + '분)!]</strong> 신규 절개 즉시 중단 및 중증·산소의존 환자 즉시 전원!'
+    : '';
+
+  document.getElementById('d_directive').innerHTML =
+    '🛡️ <strong>[최종결정 A: ' + leaderTxt + ']</strong> ' + hz.label + '<br/>' +
+    '• <strong>현장 수칙:</strong> ' + hz.immediate_protocol.join(' / ') + '<br/>' +
+    '• <strong>AX-05 최적 대안:</strong> <strong>' + bestTxt + '</strong>' + marginWarn;
+}
+
+function runPPA() {
+  const addFix = parseFloat(document.getElementById('in_p_fix').value);
+  const capex  = parseFloat(document.getElementById('in_p_capex').value);
+  const rev1   = parseFloat(document.getElementById('in_p_rev1').value);
+  document.getElementById('lbl_p_fix').innerText = '+' + addFix.toFixed(1) + '억/월';
+  document.getElementById('lbl_p_capex').innerText = capex.toFixed(1) + '억';
+  document.getElementById('lbl_p_rev1').innerText = '+' + rev1.toFixed(1) + '억/월';
+
+  const cm = 1.0 - PROF.variable_cost_rate;
+  const newBep = ((PROF.monthly_fixed_cost_eok + addFix) / cm).toFixed(2);
+  let cash = PROF.actual_cash_reserve_eok - capex;
+  let minCash = cash;
+  for (let m = 1; m <= 12; m++) {
+    const r = m <= 6 ? rev1 : (rev1 * 2.8);
+    cash += (r * cm - addFix);
+    if (cash < minCash) minCash = cash;
+  }
+  const breach = minCash < PROF.bucket1_safety_cash_eok;
+  document.getElementById('p_verdict').innerText = breach ? 'Munger: NO (안전현금 침범)' : 'Munger: CONDITIONAL YES';
+  document.getElementById('p_verdict').style.color = breach ? '#F87171' : '#34D399';
+  const pBox = document.getElementById('p_directive');
+  pBox.className = breach ? 'out-box alert' : 'out-box';
+  pBox.innerHTML =
+    '📐 <strong>[신규 손익분기 매출: ' + newBep + '억/월]</strong> 12개월 J-Curve 최저 보유현금 예측: <strong>' + minCash.toFixed(1) + '억 원</strong> (안전운전자금 마지노선 ' + PROF.bucket1_safety_cash_eok.toFixed(1) + '억)<br/>' +
+    (breach
+      ? '🚨 <strong>[AX-11 인건비 가위효과 경보]</strong> 초기 고정비 점프와 CAPEX가 안전운전자금을 침범합니다. 사전 평균재원 85%+ 달성 및 시설투자 단계 분할 전까지 본채용 보류!'
+      : '✅ <strong>[단계적 추진 가능]</strong> 최저 현금이 Bucket-1 안전선 이상 유지됨. 인가 30일 전 압축 채용 PPA 트리거 적용.');
+}
+
+function applyPreset(name) {
+  if (name === 'weekend_cliff') {
+    document.getElementById('in_beds').value = 76;
+    document.getElementById('in_wdis').value = 24;
+    document.getElementById('in_wadm').value = 3;
+    document.getElementById('in_rev').value = 28.5;
+    document.getElementById('in_cash_basis').value = 'BANK_ACTUAL';
+    document.getElementById('in_cash_val').value = PROF.actual_cash_reserve_eok;
+  } else if (name === 'cash_illusion') {
+    document.getElementById('in_beds').value = 64;
+    document.getElementById('in_cash_basis').value = 'YTD_NET_CF';
+    document.getElementById('in_cash_val').value = 24.5;
+  } else if (name === 'true_insolvency') {
+    document.getElementById('in_beds').value = 60;
+    document.getElementById('in_cash_basis').value = 'BANK_ACTUAL';
+    document.getElementById('in_cash_val').value = PROF.bucket1_safety_cash_eok - 7.0;
+  } else if (name === 'ransomware_45m') {
+    document.getElementById('in_haz').value = 'ransomware_emr';
+    document.getElementById('in_hours').value = 0.75;
+    document.getElementById('in_leader').value = 'MED';
+  } else if (name === 'or_ups_deficit') {
+    document.getElementById('in_haz').value = 'power_ats_fail';
+    document.getElementById('in_hours').value = 1.5;
+    document.getElementById('in_ups').value = 30;
+    document.getElementById('in_rest').value = 90;
+  }
+  runMgmt(); runDis(); runPPA();
+}
+
+function copyDirective() {
+  const text = '[경영진단] ' + document.getElementById('m_directive').innerText + '\n\n[재난진단] ' + document.getElementById('d_directive').innerText;
+  if (navigator.clipboard) navigator.clipboard.writeText(text);
+  alert('현재 위기관리 RACI 지시서가 클립보드에 복사되었습니다.');
+}
+
+runMgmt(); runDis(); runPPA();
+</script>
+</body>
+</html>
